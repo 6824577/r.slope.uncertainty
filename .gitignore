@@ -1,0 +1,9 @@
+.workbuddy/
+__pycache__/
+*.py[cod]
+*.pyo
+*_report.json
+.pytest_cache/
+.coverage
+*.swp
+.DS_Store
