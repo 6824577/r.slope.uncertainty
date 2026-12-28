@@ -1,5 +1,30 @@
 # 变更说明
 
+## 2026-12-28 — 按官方模式修复 pytest 测试会话
+
+对应 PR #1965 CI：`main`、`releasebranch_8_5`、`releasebranch_8_6` 三个
+Python 3.11 job 在 `pytest` 阶段因 `OSError: Cannot find the executable
+g.region` 失败——官方 CI 直接对 `tests/` 运行 pytest，不预先进入 GRASS
+会话。
+
+### 变更
+
+- 新增 `tests/conftest.py`：沿用官方 `r.dem.errprop` 等模块的模式，用
+  `gs.create_project()` + `gs.setup.init()` 自举临时投影项目（EPSG:32633）
+  并生成合成 DEM；兼容 8.4 的 `SessionHandle`（无 `.env` 属性）。
+- 重写 `tests/test_r_slope_uncertainty.py` 为 pytest 函数 + `session` fixture，
+  所有 GRASS 调用显式传入 `session.env`，报告写入 `tmp_path`；
+  用子进程 pygrass 读取栅格，避免 Windows 上 C 库不继承当前进程环境变量
+  的限制。9 项测试断言与之前等价。
+- 更新 `README.md` 测试命令为 `python -m pytest -v ...`。
+
+### 验证
+
+- GRASS 8.6.0、无预先 GRASS 会话：`pytest --verbose -ra` 9/9 通过（77 s）。
+- `pre-commit run --all-files`：13 Passed、3 Skipped、0 Failed。
+- `main`（Python 3.11）的 5 个 `UNEXPECTED SUCCESS` 来自官方既有
+  `r.green.gshp/libgshp/testsuite/test_gpot.py`，与本模块无关。
+
 ## 2026-12-28 — 接入 pre-commit 代码质量检查
 
 对应提交：`bfdfd9e`（个人仓库 `6824577/r.slope.uncertainty`）、

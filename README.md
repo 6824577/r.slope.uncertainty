@@ -111,8 +111,9 @@ $$z_i^{(k)} = z_i + \varepsilon_i^{(k)}, \quad \varepsilon_i^{(k)} \sim \mathcal
 ## 测试
 
 ```bash
-# 在 GRASS 会话中运行合成数据测试（平面/平地、零误差收敛、同种子可复现、区域恢复、清理）
-python -m unittest discover -s src/raster/r.slope.uncertainty/tests -v
+# 合成数据测试（平面/平地、零误差收敛、同种子可复现、区域恢复、清理）
+# conftest.py 会自动创建临时 GRASS 项目，无需预先启动 GRASS 会话
+python -m pytest -v src/raster/r.slope.uncertainty/tests
 ```
 
 ## 参考文献
