@@ -43,7 +43,7 @@ repos:
     hooks:
       - id: markdownlint-fix
         # Chinese project docs are not bound by the 80-column manual style.
-        exclude: '^(README|DESIGN)\.md$'
+        exclude: '^(README|DESIGN|CHANGELOG)\.md$'
   - repo: https://github.com/pycqa/flake8
     rev: 7.3.0
     hooks:
