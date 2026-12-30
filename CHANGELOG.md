@@ -1,5 +1,25 @@
 # 变更说明
 
+## 2026-12-30 — 回应 hellik 评审：文档局限说明与文献注释
+
+对应 PR #1965 评审意见（comment 8196791789）：文献书目正确，但需在文档中
+明确独立误差假设的局限，并在代码中补文献注释。
+
+### 变更
+
+- 手册（`.md`/`.html` 同步）与 README：
+  (i) 明确独立误差**不是最坏情形**——Oksanen & Sarjakoski (2005) 指出
+  自相关尺度接近计算窗口时坡度误差最大，结果可能被低估或高估，方向取决于
+  真实误差相关结构；
+  (ii) 说明默认 `iterations=100` 的理由（样本标准差相对抽样误差约 7%，
+  500 次约 3%，按 `1/sqrt(2*(n-1))` 递减）；
+  (iii) 注明平缓地形上平均坡度存在正偏差（噪声产生虚假正坡度）；
+  (iv) 补 Horn (1981) DOI 10.1109/PROC.1981.11918。
+- `r.slope.uncertainty.py` 代码注释按位置补文献引用：Horn (1981) →
+  `compute_slope()`；Raaflaub & Collins (2006) → 高斯噪声生成；Welford
+  (1962) → 均值/M2 在线更新；Hunter & Goodchild (1997) 与 Oksanen &
+  Sarjakoski (2005) → 报告中 `error_spatial_correlation` 假设。
+
 ## 2026-12-28 — 按官方模式修复 pytest 测试会话
 
 对应 PR #1965 CI：`main`、`releasebranch_8_5`、`releasebranch_8_6` 三个

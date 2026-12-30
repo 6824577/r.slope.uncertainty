@@ -104,7 +104,12 @@ $$z_i^{(k)} = z_i + \varepsilon_i^{(k)}, \quad \varepsilon_i^{(k)} \sim \mathcal
 ### 重要声明
 
 > **第一版是给定误差假设下的敏感性评估，不等同于真实精度报告。**
-> 真实 DEM 的垂直误差通常具有空间相关性，且可能随地形、坡度、数据源而变化（Hunter & Goodchild, 1997; Oksanen & Sarjakoski, 2005）；本版本假设恒定 `sigma_z` 与像元间独立误差，因此可能低估或高估实际坡度不确定性。请勿将 `unc_std` 直接当作 DEM 的实测精度或法定的误差界。
+> 真实 DEM 的垂直误差通常具有空间相关性，且可能随地形、坡度、数据源而变化（Hunter & Goodchild, 1997; Oksanen & Sarjakoski, 2005）；本版本假设恒定 `sigma_z` 与像元间独立误差。由于忽略了空间相关性，独立误差情形**不能当作最坏情况**：Oksanen & Sarjakoski (2005) 指出，当 DEM 误差的自相关尺度接近坡度计算窗口大小时坡度误差最大。因此本模块给出的不确定性相对于真实（相关的）误差场**既可能被低估、也可能被高估**，方向取决于真实 DEM 误差的相关结构。请勿将 `unc_std` 直接当作 DEM 的实测精度或法定的误差界。
+
+### 默认迭代次数与平地偏差
+
+- **`iterations=100` 的理由**：这是运行时间与抽样精度的折中。样本标准差的相对抽样误差在 100 次时约 7%、500 次时约 3%（正态分布下样本标准差的相对标准误大致按 `1/sqrt(2*(n-1))` 递减）。需要更平滑的 `unc_std` 图时请增大 `iterations`。
+- **平地正偏差**：在近似平坦的地形上，`<prefix>_mean`（平均坡度）存在正偏差——对平面加入零均值噪声会产生虚假的正坡度，使坡度量的期望值高于真实值。
 
 路线图：空间相关误差、空间变化的 `sigma_z` 栅格、坡度分级越界概率与分区汇总、坡向/曲率扩展。
 
@@ -118,7 +123,7 @@ python -m pytest -v src/raster/r.slope.uncertainty/tests
 
 ## 参考文献
 
-- Horn, B. K. P. (1981). Hill Shading and the Reflectance Map. *Proceedings of the IEEE*, 69(1):14-47.（`r.slope.aspect` 所用 3×3 差分公式，见 [GRASS 手册](https://grass.osgeo.org/grass-stable/manuals/r.slope.aspect.html)）
+- Horn, B. K. P. (1981). Hill Shading and the Reflectance Map. *Proceedings of the IEEE*, 69(1):14-47. DOI: 10.1109/PROC.1981.11918.（`r.slope.aspect` 所用 3×3 差分公式，见 [GRASS 手册](https://grass.osgeo.org/grass-stable/manuals/r.slope.aspect.html)）
 - Welford, B. P. (1962). Note on a Method for Calculating Corrected Sums of Squares and Products. *Technometrics*, 4(3):419-420. DOI: 10.1080/00401706.1962.10490022.
 - Hunter, G. J., & Goodchild, M. F. (1997). Modeling the Uncertainty of Slope and Aspect Estimates Derived from Spatial Databases. *Geographical Analysis*, 29(1):35-49. DOI: 10.1111/j.1538-4632.1997.tb00944.x.
 - Oksanen, J., & Sarjakoski, T. (2005). Error propagation of DEM-based surface derivatives. *Computers & Geosciences*, 31(8):1015-1027. DOI: 10.1016/j.cageo.2005.02.014.
